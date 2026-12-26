@@ -15,7 +15,7 @@ use its installer with this repository's exact qualified source revision:
 
 ```bash
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh \
-  | bash -s -- --commit 5fc308a70719a83cccdbba4c0e39c23f5a8239d5
+  | bash -s -- --commit 4f19896848cf7d09d934ec99c12f1c2e6c7de6ec
 ```
 
 Verify the installed build:
@@ -24,8 +24,8 @@ Verify the installed build:
 hermes --version
 ```
 
-This repository currently requires Hermes Agent `v0.20.6` at source revision
-`5fc308a70719a83cccdbba4c0e39c23f5a8239d5`. The installer does not roll an
+This repository currently requires Hermes Agent `v1.1.1` at source revision
+`4f19896848cf7d09d934ec99c12f1c2e6c7de6ec`. The installer does not roll an
 existing newer checkout backward unless `--force-commit` is also supplied; use
 that option only when intentionally dedicating that Hermes installation to
 this qualified workflow version. Do not edit its `pyproject.toml` or `uv.lock`.
@@ -33,6 +33,13 @@ The workflow verifies the direct checkout revision, a clean tracked and
 untracked tree, and the qualified hashes of both packaging files immediately
 before every real-model invocation. It does not trust the banner's moving
 `upstream` field.
+
+The exact packaging identity is also bound to SHA-256
+`68124a3bd37cc57d2600be457b7b2e818da4bda95f2b67b34c6bf499560a279e`
+for `pyproject.toml` and
+`82157d14896c0cbef8887584ad78fc2972513415ea4abfb7d3c5778e9714e695`
+for `uv.lock`. The upstream v1.1.1 tag is not publisher-signed, so the semantic
+version or tag name alone is not accepted as runtime identity.
 
 ## 2. Install the disposable workflow profile
 
@@ -58,12 +65,39 @@ This profile is a state-hygiene boundary, not an operating-system sandbox.
 Controller-owned policy and the Docker terminal restrictions below provide the
 candidate tool-execution boundary.
 
+The current upstream
+[security policy](https://github.com/NousResearch/hermes-agent/blob/v1.1.1/SECURITY.md)
+states that only operating-system isolation contains an adversarial model and
+that terminal-backend isolation does not confine in-process code execution,
+MCP, plugins, hooks, or skills. This profile disables those ambient surfaces,
+but the host Hermes process is not a qualified whole-process sandbox. Do not
+treat this integration as safe for untrusted input or production use without a
+separately approved and tested whole-process design.
+
 The terminal backend remains Docker-based and network-disabled. Besides the
-read-only input, task, and skill mounts and the writable output mount, Hermes
-v0.20.6 adds read-only cache, image, and attachment mounts. Every one is
-sourced from the controller-created disposable profile, starts empty, and is
-checked by the sandbox smoke. No credential file is mounted into the candidate
-container.
+read-only input, task, and skill mounts and the writable output mount, no other
+host path is mounted. Hermes v1.1.1 no longer exposes its cache, image,
+attachment, generated-output, or composer-paste directories to a
+non-persistent container, and the sandbox smoke rejects any extra mount. No
+credential file is mounted into the candidate container.
+
+Current Hermes releases download and enable default catalog plugins when a new
+home first starts. That would add code outside the qualified revision, so the
+controller and profile set `security.allow_lazy_installs: false` in both
+disposable homes, and the sandbox smoke fails if any plugin appears there. Installing Hermes itself may still add default
+plugins to your own Hermes home; the workflow does not use them.
+
+Hermes v1.1.1 routes `chat` through its gateway. For every attempt, the
+controller waits for readiness from the exact qualified revision, discards the
+attach ticket, materializes the three host-owned mount sources in the copied
+profile because launcher environment placeholders do not cross the gateway
+boundary, and verifies that the disposable gateway has stopped before deleting
+its state. The exact model-visible tool surface is `terminal`, `tool_search`,
+`tool_describe`, and `tool_call`; `process_manage` is deferred behind that
+bridge. Bridge discovery and dispatch use the same disabled-toolset scope, so
+they do not re-enable the `memory`, `web`, `browser`, `delegation`,
+`code_execution`, `cronjob`, `bfl`, or `kanban` toolsets disabled by this
+profile.
 
 ## 3. Configure a provider and model
 
@@ -93,10 +127,10 @@ inside the isolated launcher home. Refreshable OAuth state is disposable for
 each attempt; configure a non-expiring provider key for repeatable unattended
 workflow runs.
 
-The qualified Hermes v0.20.6 predates the Anthropic OAuth hardening published
-in [Hermes v0.21.0](https://github.com/NousResearch/hermes-agent/releases/tag/v2026.8.31).
-Do not use Anthropic OAuth for unattended runs on this pin; use a provider API
-key or wait for a separately qualified Hermes upgrade.
+The qualified runtime includes the upstream Anthropic OAuth hardening first
+published in Hermes v0.21.0. That does not qualify any provider, OAuth flow, or
+unattended real-model run for this repository; prefer a scoped provider API key
+and complete a separately approved no-customer-data qualification before use.
 
 Provider and model identifiers passed to the workflow must match the values
 selected in Hermes. The available providers and models are owned by the

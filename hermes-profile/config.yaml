@@ -14,7 +14,7 @@ terminal:
   backend: docker
   cwd: /workspace
   home_mode: profile
-  docker_image: "python:3.12-slim-bookworm@sha256:a116514e19457bcb7af7efe9c3dd0b9b71e85b317694e7882a1c52aa15a78134"
+  docker_image: "python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
   docker_mount_cwd_to_workspace: false
   docker_run_as_host_user: false
   docker_forward_env: []
@@ -28,6 +28,7 @@ terminal:
     - "--rm"
     - "--pull=never"
     - "--read-only"
+    - "--pids-limit=256"
   docker_network: false
   container_cpu: 1
   container_memory: 1024
@@ -60,6 +61,9 @@ platform_toolsets:
     - no_mcp
 
 mcp_servers: {}
+
+security:
+  allow_lazy_installs: false
 
 plugins:
   enabled: []

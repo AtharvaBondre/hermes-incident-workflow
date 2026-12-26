@@ -105,6 +105,18 @@ class HermesSandboxSmokeTests(unittest.TestCase):
 
         prepare.assert_not_called()
 
+    def test_installed_plugin_names_reports_plugins_from_every_home(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "root"
+            profile = root / "profiles" / "hermes-incident-workflow"
+            profile.mkdir(parents=True)
+            self.assertEqual(smoke.installed_plugin_names(root, profile), [])
+            (root / "plugins" / "from-root").mkdir(parents=True)
+            (profile / "plugins" / "from-profile").mkdir(parents=True)
+            self.assertEqual(
+                smoke.installed_plugin_names(root, profile), ["from-profile", "from-root"]
+            )
+
     def test_output_mount_match_requires_exact_destination_and_source(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             output_dir = Path(temporary) / "output"
