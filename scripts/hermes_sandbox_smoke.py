@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import platform
 import shutil
 import subprocess
 import threading
@@ -29,8 +30,8 @@ PROFILE = "hermes-incident-workflow"
 MODEL = "mock-model"
 PORT = 8000
 IMAGE = (
-    "python:3.12-slim-bookworm@sha256:"
-    "935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df"
+    "python:3.12-slim-trixie@sha256:"
+    "df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
 )
 SKILL_SENTINEL = "the outer controller alone counts attempts, enforces the deadline"
 EXPECTED_TOOL_NAMES = {
@@ -248,6 +249,17 @@ def collect_runtime_log_tails(profile_dir: Path) -> dict[str, str]:
             continue
         logs[path.name] = workflow_runner.redact_text(text)[-4000:]
     return logs
+
+
+def installed_plugin_names(*homes: Path) -> list[str]:
+    """List plugin trees added to the disposable homes; the workflow expects none."""
+    return sorted(
+        path.name
+        for home in set(homes)
+        if (home / "plugins").is_dir()
+        for path in (home / "plugins").iterdir()
+        if path.is_dir()
+    )
 
 
 class ModelHandler(BaseHTTPRequestHandler):
@@ -589,12 +601,6 @@ def main() -> int:
             "type": "bind",
         },
     }
-    for relative in workflow_runner.HERMES_CACHE_DIRECTORIES:
-        expected_mounts[f"/root/.hermes/{relative}"] = {
-            "source": str((profile_dir / relative).resolve()),
-            "read_write": False,
-            "type": "bind",
-        }
     observed_mounts = {
         item.get("destination"): {
             "source": item.get("source"),
@@ -608,6 +614,7 @@ def main() -> int:
         (profile_dir / relative).is_dir() and not any((profile_dir / relative).iterdir())
         for relative in workflow_runner.HERMES_CACHE_DIRECTORIES
     )
+    installed_plugins = installed_plugin_names(disposable_profile["hermes_root"], profile_dir)
     profile_cleanup = workflow_runner.cleanup_disposable_hermes_profile(disposable_profile)
     checks = {
         "hermes_runtime_qualified": runtime_identity["qualified"],
@@ -627,6 +634,7 @@ def main() -> int:
         "hermes_exit_zero": returncode == 0,
         "two_agent_model_turns": ModelHandler.agent_request_count == 2,
         "tool_surface_exact": set(ModelHandler.tool_names) == EXPECTED_TOOL_NAMES,
+        "no_automatic_plugins": installed_plugins == [],
         "hiw_skill_loaded": ModelHandler.skill_loaded,
         "container_inspected": runtime.get("found") is True,
         "container_image_pinned": runtime.get("image") == IMAGE,
@@ -674,7 +682,7 @@ def main() -> int:
     record = {
         "schema_version": 1,
         "kind": "hermes-scripted-provider-sandbox-proof",
-        "scope": "local arm64 synthetic fixture only",
+        "scope": f"local {platform.machine()} synthetic fixture only",
         "hermes_profile": PROFILE,
         "model_source": "local scripted OpenAI-compatible test provider",
         "real_model_inference": False,
@@ -689,6 +697,7 @@ def main() -> int:
         "gateway_cleanup": gateway_cleanup,
         "runtime_log_tails": runtime_log_tails,
         "runtime": runtime,
+        "installed_plugins": installed_plugins,
         "tool_names": ModelHandler.tool_names,
         "tool_result_summaries": ModelHandler.tool_result_summaries,
         "sandbox_proof": sandbox_proof,

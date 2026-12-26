@@ -707,6 +707,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                     self.assertEqual(
                         environment["HERMES_HOME"], str(Path("/tmp/hiw-hermes-root").resolve())
                     )
+                    self.assertNotIn("HERMES_DISABLE_LAZY_INSTALLS", environment)
 
     def test_disposable_mount_binding_retains_no_host_paths(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -782,6 +783,11 @@ class HermesCandidateProviderTests(unittest.TestCase):
             self.assertTrue(
                 all((profile / item).is_dir() for item in runner.HERMES_CACHE_DIRECTORIES)
             )
+            for home in (prepared["hermes_root"], profile):
+                self.assertIn(
+                    "security:\n  allow_lazy_installs: false\n",
+                    (home / "config.yaml").read_text(encoding="utf-8"),
+                )
 
             cleanup = runner.cleanup_disposable_hermes_profile(prepared)
             self.assertTrue(cleanup["complete"])
@@ -2104,7 +2110,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                         args,
                         0,
                         (
-                            "Hermes Agent v0.23.1 (test) · upstream moving123\n"
+                            "Hermes Agent v1.1.1 (test) · upstream moving123\n"
                             f"Install directory: {install_root}\n"
                         ),
                         "",
@@ -2140,7 +2146,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                     return subprocess.CompletedProcess(
                         args,
                         0,
-                        f"Hermes Agent v0.23.1\nInstall directory: {install_root}\n",
+                        f"Hermes Agent v1.1.1\nInstall directory: {install_root}\n",
                         "",
                     )
                 if args[-2:] == ["rev-parse", "HEAD"]:
@@ -2174,7 +2180,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                     return subprocess.CompletedProcess(
                         args,
                         0,
-                        f"Hermes Agent v0.23.1\nInstall directory: {install_root}\n",
+                        f"Hermes Agent v1.1.1\nInstall directory: {install_root}\n",
                         "",
                     )
                 if args[-2:] == ["rev-parse", "HEAD"]:
@@ -2225,7 +2231,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                 runner,
                 "inspect_hermes_runtime",
                 return_value={
-                    "version_line": "Hermes Agent v0.23.1 (test)",
+                    "version_line": "Hermes Agent v1.1.1 (test)",
                     "qualified": True,
                     "problems": [],
                 },
@@ -2446,7 +2452,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                 runner,
                 "inspect_hermes_runtime",
                 return_value={
-                    "version_line": "Hermes Agent v0.23.1 (test)",
+                    "version_line": "Hermes Agent v1.1.1 (test)",
                     "qualified": True,
                     "problems": [],
                 },
@@ -2477,7 +2483,7 @@ class HermesCandidateProviderTests(unittest.TestCase):
                 runner,
                 "inspect_hermes_runtime",
                 return_value={
-                    "version_line": "Hermes Agent v0.23.1 (test)",
+                    "version_line": "Hermes Agent v1.1.1 (test)",
                     "qualified": False,
                     "problems": [
                         "Hermes source checkout is not qualified revision "
