@@ -47,7 +47,7 @@ The current local release checks cover 102 controller/adapter tests and:
 - fail-closed availability checks for the pinned candidate image and explicit
   service-stack contracts for `--with-docker`;
 - candidate-test timeout cleanup with exact container ownership checks;
-- a disposable PostgreSQL 14.25, Kafka 4.3.2, and OpenSearch 3.9.0 service
+- a disposable PostgreSQL 14.25, Kafka 4.3.2, and OpenSearch 3.10.1 service
   contract with fail-closed pinned-image preflight;
 - clean-workspace patch reapplication and exact candidate digest;
 - a required real Hermes CLI and isolated-terminal scripted-provider smoke

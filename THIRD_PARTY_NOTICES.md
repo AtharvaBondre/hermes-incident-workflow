@@ -10,7 +10,7 @@ The optional local integration example pulls these separately distributed compon
 | [Python](https://www.python.org/) 3.12 container images | Sandbox and verifier runtime | Python Software Foundation License |
 | [PostgreSQL](https://www.postgresql.org/) 14.25 | Disposable relational state | PostgreSQL License |
 | [Apache Kafka](https://kafka.apache.org/) 4.3.2 | Disposable event transport | Apache-2.0 |
-| [OpenSearch](https://opensearch.org/) 3.9.0 | Disposable search state | Apache-2.0 |
+| [OpenSearch](https://opensearch.org/) 3.10.1 | Disposable search state | Apache-2.0 |
 | [Psycopg](https://www.psycopg.org/) 3.2.9 | PostgreSQL client in the verifier image | LGPL-3.0-only |
 | [kafka-python](https://github.com/dpkp/kafka-python) 2.3.2 | Kafka client in the verifier image | Apache-2.0 |
 | [typing-extensions](https://github.com/python/typing_extensions) 4.16.0 | Psycopg compatibility dependency in the verifier image | PSF-2.0 |

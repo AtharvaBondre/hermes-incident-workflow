@@ -9,7 +9,7 @@ This is an experimental POC. The default workflow uses synthetic incidents, fixt
 > revision and packaging identity. Upstream explicitly treats whole-process
 > operating-system isolation as the supported boundary for untrusted inputs;
 > this repository's terminal sandbox does not confine the host Hermes process.
-> Its current container-vulnerability exceptions expire on 2026-12-16 and are
+> Its current container-vulnerability exceptions expire on 2027-01-25 and are
 > limited to credential-free, disposable synthetic evaluation. Do not treat
 > this POC as customer, live, real-model, or production readiness.
 
