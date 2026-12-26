@@ -1,15 +1,14 @@
 # Verification status
 
-## Local qualification
+## Synthetic qualification
 
-The generic repository's unit and fixture controls were qualified locally on
-macOS with host Python 3.14.7, Python 3.12 pinned inside its execution
-containers, Hermes Agent v0.23.1 at
-source revision `3b421578588243f920886e6fe79a6faa87ea026e`, Docker 29, and an
-ARM64 Docker engine. This is the tested revision, not a claim that every build
+The generic repository's unit and fixture controls were qualified on Linux
+AMD64 with Python 3.11 and 3.12 hosts, Python 3.12 pinned inside its execution
+containers, Hermes Agent v1.1.1 at
+source revision `4f19896848cf7d09d934ec99c12f1c2e6c7de6ec`, and Docker 29. This is the tested revision, not a claim that every build
 reporting the same semantic version is equivalent.
 
-The current local release checks cover 102 controller/adapter tests and:
+The current release checks cover 103 controller/adapter tests and:
 
 - controller and adapter unit tests;
 - effective-policy dump output and CLI JSON parsing;
@@ -18,7 +17,7 @@ The current local release checks cover 102 controller/adapter tests and:
 - provider-environment scrubbing and scoped container cleanup;
 - exact Hermes checkout, clean-tree, `pyproject.toml`, and `uv.lock` identity;
 - per-attempt disposable Hermes profile state hygiene, allowlisted credential
-  bridging, exact upstream cache mounts, fail-closed profile cleanup, and a
+  bridging, no automatic plugins or extra container mounts, fail-closed profile cleanup, and a
   separate Docker boundary for terminal isolation;
 - execution-plan binding to incident, required test, and path policy;
 - optional independent diagnosis with no prior diagnosis or edit plan in the
@@ -65,13 +64,13 @@ the read-only evidence role.
 The earlier maintenance check demonstrated fail-closed behavior for unavailable
 service images, a mismatched Hermes checkout, and an out-of-date vulnerability
 baseline. It made no provider call. Those historical failures are not evidence
-for the current pins; the 2026-11-16 qualification below replaces their runtime
+for the current pins; the 2026-12-26 qualification below replaces their runtime
 and image conclusions.
 
 ## Not yet proven
 
 - A provider-neutral real-model qualification from a clean public clone
-- Linux AMD64 and Windows host qualification
+- Hermes v1.1.1 on macOS ARM64, and any Windows host qualification
 - Durable crash recovery and concurrent-run coordination
 - Signed or immutable attestations
 - Live evidence or delivery connectors
@@ -84,42 +83,43 @@ used no customer evidence, and does not establish customer or live readiness.
 The real-model, provider-retention, billing, live-connector, and target-repository
 claims remain unproven until separately authorized and evidenced.
 
-## 2026-11-16 upstream review
+## 2026-12-26 upstream review
 
-- `./scripts/run-local.sh test` passed all 102 controller and adapter tests on
-  the current release candidate.
-- All ten reusable controls remain present in the generic controller and local
-  synthetic qualification: optional independent diagnosis, strict readiness
-  and path binding, exact incident paths, genuine held-out retry, exact
-  nullable usage, retained linkage, path redaction, a closed sanitized SHA-256
-  manifest, Docker/service preflight, and explicit synthetic-only claims.
-- Hermes Agent v0.23.1 at commit
-  `3b421578588243f920886e6fe79a6faa87ea026e` is the current qualified external
-  runtime. Disposable installation, exact checkout identity, packaging hashes,
-  and profile installation passed without a provider or inference call. The
-  unsigned upstream tag is not accepted without those additional bindings.
+- `./scripts/run-local.sh test` ran all 103 controller and adapter tests without
+  a failure on Python 3.11 and 3.12 GitHub-hosted runners. The two-attempt
+  `retry-success` scenario and its independent verification also passed there.
+- Hermes Agent v1.1.1 at commit
+  `4f19896848cf7d09d934ec99c12f1c2e6c7de6ec` is the current qualified external
+  runtime. The previous v0.23.1 pin is affected by the published
+  high-severity advisory GHSA-p22p-9ph6-gmrh. The unsigned upstream tag is not
+  accepted without the exact revision and packaging hashes.
+- The no-external-provider scripted sandbox smoke passed all 36 recorded
+  runtime, containment, tool-surface, plugin, gateway, container, profile, and
+  cleanup checks on a disposable Linux AMD64 virtual machine.
+- v0.23.6 was also tried and is not qualified: with the earlier profile its
+  disposable gateway did not become ready.
+- Newer Hermes releases install default catalog plugins when a new home first
+  starts. The controller and profile refuse this, and the smoke requires an
+  empty plugin directory.
+- Starting a fresh disposable home still makes Hermes install its own locked
+  Python dependencies, so an attempt needs package-index access on the host.
+  The gateway took 62 seconds to become ready in the qualified run.
+- On a host whose accounts resolve through Google Cloud OS Login, Hermes
+  commands crashed intermittently while exiting, inside a system TLS library
+  loaded by that name-service module. The controller treated this as failed
+  cleanup and rejected the run. Use an account in the local user database.
+- The pinned PostgreSQL, Kafka, and OpenSearch service integration passed on a
+  GitHub-hosted runner.
+- Trivy 0.70.0 reproduced the hash-bound image-vulnerability baseline. Residual
+  HIGH and CRITICAL findings remain production blockers; the synthetic-only
+  exceptions expire on 2027-01-25.
 - The current upstream security policy recognizes OS-level isolation as the
   containment boundary and recommends whole-process wrapping for untrusted
   surfaces. This repository's host Hermes process has not passed such a
   whole-process qualification, so real-model and untrusted-input readiness
   remain blocked.
-- The Python, PostgreSQL, Kafka, and OpenSearch image pins were refreshed and
-  reviewed with a hash-bound synthetic-only exception through 2026-12-16.
-  Their residual HIGH and CRITICAL findings remain production blockers.
-- The two-attempt `retry-success` run at
-  `artifacts/20261116T062959Z-8b10e579` succeeded and its independent
-  verification reported no issues.
-- The pinned PostgreSQL, Kafka, and OpenSearch service run at
-  `artifacts/20261116T065109Z-be1240c0` succeeded, its independent verification
-  reported no issues, and its Compose resources were cleaned up.
-- The exact-v0.23.1 no-external-provider scripted sandbox smoke at
-  `artifacts/20261116T072229Z-hermes-sandbox` passed every recorded runtime,
-  containment, tool-surface, gateway, container, profile, and cleanup check.
-- Trivy 0.70.0 reproduced the hash-bound image-vulnerability baseline with no
-  comparison issues. The public-surface scan and `git diff --check` also
-  passed on the release candidate.
 
-These results are local, synthetic qualification only. They used no paid model
+These results are synthetic qualification only. They used no paid model
 provider, customer evidence, live connector, or production system, and do not
 establish customer, real-model, live, or production readiness.
 
