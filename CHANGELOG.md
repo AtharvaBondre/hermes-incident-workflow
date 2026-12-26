@@ -2,12 +2,19 @@
 
 ## Unreleased
 
-- Qualified Hermes Agent v0.23.1 at an exact source revision and packaging
-  identity, including its expanded disposable cache-mount contract.
-- Refreshed the digest-pinned Python, PostgreSQL, Kafka, and OpenSearch images
-  and their hash-bound, synthetic-only vulnerability exceptions through
-  2026-12-16; no image is thereby cleared for production.
-- Extended only the OpenSearch startup allowance for the current 3.9.0 image;
+- Qualified Hermes Agent v1.1.1 at an exact source revision and packaging
+  identity. The previous v0.23.1 pin is affected by a published high-severity
+  advisory (GHSA-p22p-9ph6-gmrh).
+- Kept unqualified code out of the disposable Hermes home: newer releases
+  download default catalog plugins on first start, so both disposable homes now
+  refuse automatic installs and the sandbox smoke fails if a plugin appears.
+- Tightened the sandbox mount check: v1.1.1 no longer mounts its cache
+  directories into a non-persistent container, and any extra mount is rejected.
+- Moved the Hermes terminal image from Debian 12 to Debian 13 and OpenSearch
+  from 3.9.0 to 3.10.1, refreshed the Python Alpine digest, and rebound the
+  synthetic-only vulnerability exceptions through 2027-01-25; no image is
+  thereby cleared for production.
+- Extended only the OpenSearch startup allowance for the pinned image;
   the health probe, resource limits, run deadline, and fail-closed dependency
   gate remain unchanged.
 - Limited the Hermes terminal container to 256 processes and stop its

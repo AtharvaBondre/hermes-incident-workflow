@@ -5,7 +5,7 @@ Hermes Incident Workflow is a local-first reference implementation for bounded A
 This is an experimental POC. The default workflow uses synthetic incidents, fixture repositories, disposable containers, and file-based delivery mocks. It does not connect to production systems.
 
 > [!CAUTION]
-> The qualified external runtime is Hermes Agent v0.23.1 at one exact source
+> The qualified external runtime is Hermes Agent v1.1.1 at one exact source
 > revision and packaging identity. Upstream explicitly treats whole-process
 > operating-system isolation as the supported boundary for untrusted inputs;
 > this repository's terminal sandbox does not confine the host Hermes process.
@@ -65,9 +65,9 @@ The central rule is simple: **Hermes proposes; the controller decides.**
   execution uses `--pull=never`. Service-stack preflight also requires every
   declared runtime and Dockerfile base image to be digest-pinned and present
   locally.
-- [Hermes Agent](https://github.com/NousResearch/hermes-agent) v0.23.1 only for
+- [Hermes Agent](https://github.com/NousResearch/hermes-agent) v1.1.1 only for
   the sandbox smoke test or a real-model run. Local qualification used
-  [revision `3b42157`](https://github.com/NousResearch/hermes-agent/commit/3b421578588243f920886e6fe79a6faa87ea026e);
+  [revision `4f19896`](https://github.com/NousResearch/hermes-agent/commit/4f19896848cf7d09d934ec99c12f1c2e6c7de6ec);
   another build reporting the same version is not yet qualified.
 
 The deterministic fixture workflow does not require model credentials or a model request.

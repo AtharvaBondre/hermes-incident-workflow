@@ -15,7 +15,7 @@ use its installer with this repository's exact qualified source revision:
 
 ```bash
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh \
-  | bash -s -- --commit 3b421578588243f920886e6fe79a6faa87ea026e
+  | bash -s -- --commit 4f19896848cf7d09d934ec99c12f1c2e6c7de6ec
 ```
 
 Verify the installed build:
@@ -24,8 +24,8 @@ Verify the installed build:
 hermes --version
 ```
 
-This repository currently requires Hermes Agent `v0.23.1` at source revision
-`3b421578588243f920886e6fe79a6faa87ea026e`. The installer does not roll an
+This repository currently requires Hermes Agent `v1.1.1` at source revision
+`4f19896848cf7d09d934ec99c12f1c2e6c7de6ec`. The installer does not roll an
 existing newer checkout backward unless `--force-commit` is also supplied; use
 that option only when intentionally dedicating that Hermes installation to
 this qualified workflow version. Do not edit its `pyproject.toml` or `uv.lock`.
@@ -35,10 +35,10 @@ before every real-model invocation. It does not trust the banner's moving
 `upstream` field.
 
 The exact packaging identity is also bound to SHA-256
-`ee825ad304ad685625c8878cd34b7923ec64579cdc08e646b84b76ba3d4c1cfc`
+`68124a3bd37cc57d2600be457b7b2e818da4bda95f2b67b34c6bf499560a279e`
 for `pyproject.toml` and
-`d0ae8bfd20db7a8ca0e75418df718315c58088b120366227cc62ee8fe25d4274`
-for `uv.lock`. The upstream v0.23.1 tag is not publisher-signed, so the semantic
+`82157d14896c0cbef8887584ad78fc2972513415ea4abfb7d3c5778e9714e695`
+for `uv.lock`. The upstream v1.1.1 tag is not publisher-signed, so the semantic
 version or tag name alone is not accepted as runtime identity.
 
 ## 2. Install the disposable workflow profile
@@ -66,7 +66,7 @@ Controller-owned policy and the Docker terminal restrictions below provide the
 candidate tool-execution boundary.
 
 The current upstream
-[security policy](https://github.com/NousResearch/hermes-agent/blob/v0.23.1/SECURITY.md)
+[security policy](https://github.com/NousResearch/hermes-agent/blob/v1.1.1/SECURITY.md)
 states that only operating-system isolation contains an adversarial model and
 that terminal-backend isolation does not confine in-process code execution,
 MCP, plugins, hooks, or skills. This profile disables those ambient surfaces,
@@ -75,13 +75,19 @@ treat this integration as safe for untrusted input or production use without a
 separately approved and tested whole-process design.
 
 The terminal backend remains Docker-based and network-disabled. Besides the
-read-only input, task, and skill mounts and the writable output mount, Hermes
-v0.23.1 adds read-only cache, image, attachment, generated-output, and
-composer-paste mounts. Every one is sourced from the controller-created
-disposable profile, starts empty, and is checked by the sandbox smoke. No
+read-only input, task, and skill mounts and the writable output mount, no other
+host path is mounted. Hermes v1.1.1 no longer exposes its cache, image,
+attachment, generated-output, or composer-paste directories to a
+non-persistent container, and the sandbox smoke rejects any extra mount. No
 credential file is mounted into the candidate container.
 
-Hermes v0.23.1 routes `chat` through its gateway. For every attempt, the
+Current Hermes releases download and enable default catalog plugins when a new
+home first starts. That would add code outside the qualified revision, so the
+controller and profile set `security.allow_lazy_installs: false` in both
+disposable homes, and the sandbox smoke fails if any plugin appears there. Installing Hermes itself may still add default
+plugins to your own Hermes home; the workflow does not use them.
+
+Hermes v1.1.1 routes `chat` through its gateway. For every attempt, the
 controller waits for readiness from the exact qualified revision, discards the
 attach ticket, materializes the three host-owned mount sources in the copied
 profile because launcher environment placeholders do not cross the gateway

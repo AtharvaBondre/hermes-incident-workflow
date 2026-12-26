@@ -4,10 +4,10 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repository_root="$(cd "${script_dir}/.." && pwd)"
 profile_source="${repository_root}/hermes-profile"
-required_hermes_version="0.23.1"
-qualified_hermes_revision="3b421578588243f920886e6fe79a6faa87ea026e"
-qualified_pyproject_sha256="ee825ad304ad685625c8878cd34b7923ec64579cdc08e646b84b76ba3d4c1cfc"
-qualified_lock_sha256="d0ae8bfd20db7a8ca0e75418df718315c58088b120366227cc62ee8fe25d4274"
+required_hermes_version="1.1.1"
+qualified_hermes_revision="4f19896848cf7d09d934ec99c12f1c2e6c7de6ec"
+qualified_pyproject_sha256="68124a3bd37cc57d2600be457b7b2e818da4bda95f2b67b34c6bf499560a279e"
+qualified_lock_sha256="82157d14896c0cbef8887584ad78fc2972513415ea4abfb7d3c5778e9714e695"
 
 if ! command -v hermes >/dev/null 2>&1; then
   printf '%s\n' 'Hermes is not installed or is not on PATH.' >&2

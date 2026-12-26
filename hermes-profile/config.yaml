@@ -62,6 +62,9 @@ platform_toolsets:
 
 mcp_servers: {}
 
+security:
+  allow_lazy_installs: false
+
 plugins:
   enabled: []
   disabled: []

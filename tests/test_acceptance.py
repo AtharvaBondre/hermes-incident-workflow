@@ -205,7 +205,7 @@ class LocalFlowAcceptanceTests(unittest.TestCase):
             list(runner.ALLOWED_PATCH_PREFIXES),
         )
         self.assertEqual(policy["hermes"]["proposal_authority"], "reporting-only")
-        self.assertEqual(policy["hermes"]["required_version"], "0.23.1")
+        self.assertEqual(policy["hermes"]["required_version"], "1.1.1")
         self.assertEqual(
             policy["hermes"]["profile_state"],
             "controller-owned-disposable-per-attempt",

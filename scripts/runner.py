@@ -145,15 +145,18 @@ if not isinstance(HERMES_SKILL, str) or not re.fullmatch(r"[a-z0-9-]{1,64}", HER
     raise RuntimeError("trusted workflow policy Hermes skill is invalid")
 HERMES_REQUEST_VERSION = 1
 HERMES_PROPOSAL_VERSION = 1
-HERMES_REQUIRED_VERSION = "0.23.1"
-HERMES_QUALIFIED_REVISION = "3b421578588243f920886e6fe79a6faa87ea026e"
-HERMES_PYPROJECT_SHA256 = "ee825ad304ad685625c8878cd34b7923ec64579cdc08e646b84b76ba3d4c1cfc"
-HERMES_LOCK_SHA256 = "d0ae8bfd20db7a8ca0e75418df718315c58088b120366227cc62ee8fe25d4274"
+HERMES_REQUIRED_VERSION = "1.1.1"
+HERMES_QUALIFIED_REVISION = "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec"
+HERMES_PYPROJECT_SHA256 = "68124a3bd37cc57d2600be457b7b2e818da4bda95f2b67b34c6bf499560a279e"
+HERMES_LOCK_SHA256 = "82157d14896c0cbef8887584ad78fc2972513415ea4abfb7d3c5778e9714e695"
 HERMES_PROFILE_SOURCE = PACKAGE_ROOT / "hermes-profile"
 HERMES_CREDENTIAL_FILES = (".env", "auth.json", ".anthropic_oauth.json")
 HERMES_CREDENTIAL_ENV_NAME = re.compile(
     r"^[A-Z][A-Z0-9_]{0,119}(?:API_KEY|TOKEN|SECRET|ACCESS_KEY_ID)$"
 )
+# The gateway starts under the root home, which would otherwise download and
+# enable upstream's default catalog plugins outside the qualified revision.
+HERMES_ROOT_CONFIG = "security:\n  allow_lazy_installs: false\n"
 HERMES_CACHE_DIRECTORIES = (
     "cache/documents",
     "cache/images",
@@ -1638,7 +1641,7 @@ def prepare_hermes_gateway(
     environment: dict[str, str],
     timeout: float,
 ) -> dict[str, Any]:
-    """Start the disposable v0.23 gateway without retaining its attach ticket."""
+    """Start the disposable gateway without retaining its attach ticket."""
     bounded_timeout = min(MAX_HERMES_GATEWAY_START_SECONDS, max(0.1, timeout))
     started = time.monotonic()
     try:
@@ -1842,6 +1845,9 @@ def prepare_disposable_hermes_profile(
     profile_dir.parent.mkdir(parents=True, mode=0o700)
     shutil.copytree(HERMES_PROFILE_SOURCE, profile_dir)
     profile_dir.chmod(0o700)
+    root_config = hermes_root / "config.yaml"
+    root_config.write_text(HERMES_ROOT_CONFIG, encoding="utf-8")
+    root_config.chmod(0o600)
     launcher_home.mkdir(mode=0o700)
     (launcher_home / "tmp").mkdir(mode=0o700)
 
@@ -1876,7 +1882,7 @@ def bind_disposable_hermes_mounts(
 ) -> dict[str, Any]:
     """Materialize the three controller-owned mounts in a copied profile.
 
-    Hermes v0.23 runs ``chat`` through a separately started gateway. Ambient
+    Hermes runs ``chat`` through a separately started gateway. Ambient
     launcher variables are deliberately not relied on across that boundary.
     The retained receipt proves that the exact template was bound without
     retaining any host path.
