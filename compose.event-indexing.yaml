@@ -66,7 +66,7 @@ services:
         max-file: "2"
 
   opensearch:
-    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
+    image: opensearchproject/opensearch:3.10.1@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108
     environment:
       discovery.type: single-node
       DISABLE_SECURITY_PLUGIN: "true"
